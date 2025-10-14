@@ -1,5 +1,4 @@
 // backend/index.js
-
 const express = require("express");
 const cors = require("cors");
 
@@ -7,13 +6,12 @@ const app = express();
 const PORT = 4000;
 
 // ======== MIDDLEWARES ========
-app.use(cors());           // Permite peticiones desde el frontend
-app.use(express.json());   // Permite recibir y enviar JSON
+app.use(cors());
+app.use(express.json());
 
 // ======== DATOS SIMULADOS ========
-// (Estos datos se perderán al reiniciar el servidor, ya que no hay base de datos)
 let vehiculos = [
-    { id: 1, placa: "ABC123", tipo: "carro", horaEntrada: "08:00", horaSalida: null },
+    { id: 1, placa: "ABC123", tipo: "carro", horaIngreso: "2025-10-08T08:00:00Z", horaSalida: null },
 ];
 
 // ======== RUTAS API ========
@@ -23,23 +21,30 @@ app.get("/vehiculos", (req, res) => {
     res.json(vehiculos);
 });
 
-// ✅ POST - Registrar nuevo vehículo
+// ✅ POST - Registrar nuevo vehículo (hora automática)
 app.post("/vehiculos", (req, res) => {
     const nuevoVehiculo = {
-        id: Date.now(),  // ID generado automáticamente
-        ...req.body,     // placa, tipo, horaEntrada, etc.
+        id: Date.now(),
+        placa: req.body.placa,
+        tipo: req.body.tipo,
+        horaIngreso: new Date().toISOString(),
+        horaSalida: null,
     };
+
     vehiculos.push(nuevoVehiculo);
     res.status(201).json(nuevoVehiculo);
 });
 
-// ✅ PUT - Actualizar datos de un vehículo
+// ✅ PUT - Registrar salida del vehículo
 app.put("/vehiculos/:id", (req, res) => {
     const id = parseInt(req.params.id);
     const index = vehiculos.findIndex(v => v.id === id);
 
     if (index !== -1) {
-        vehiculos[index] = { ...vehiculos[index], ...req.body };
+        vehiculos[index] = {
+        ...vehiculos[index],
+        horaSalida: new Date().toISOString(),
+        };
         res.json(vehiculos[index]);
     } else {
         res.status(404).json({ message: "Vehículo no encontrado" });
